@@ -23,14 +23,14 @@
   }
   function addCard(image, file) {
     const number = file.match(/^prestasi([1-9]\d*)\./i)[1];
-    const title = "Pencapaian " + number;
+    const title = ({1:"Introduction to HTML — SoloLearn",2:"Holiday English Program — Arrohman English Center · A",3:"Internet Awesome — Google"})[number] || (isEnglish()?"Achievement ":"Pencapaian ")+number;
     const article = document.createElement("article");
     article.className = "achievement-card";
     const button = document.createElement("button");
     button.type = "button";
     button.className = "achievement-open";
-    button.setAttribute("aria-label", "Pratinjau " + title);
-    image.alt = "Dokumentasi " + title + " — Fazza Azka Azifah";
+    button.setAttribute("aria-label", (isEnglish()?"Preview ":"Pratinjau ") + title);
+    image.alt = (isEnglish()?"Documentation ":"Dokumentasi ") + title + " — Fazza Azka Azifah";
     image.decoding = "async";
     const frame = document.createElement("div");
     frame.className = "achievement-image";
@@ -40,7 +40,7 @@
     const heading = document.createElement("h2");
     heading.textContent = title;
     const hint = document.createElement("span");
-    hint.textContent = "Perbesar ↗";
+    hint.textContent = t("Perbesar ↗");
     caption.append(heading, hint);
     button.append(frame, caption);
     button.addEventListener("click", () => {
@@ -54,7 +54,7 @@
     article.append(button);
     grid.append(article);
     shown++;
-    status.textContent = shown + " dokumentasi";
+    status.textContent = shown + (isEnglish()?" certificates / photos":" dokumentasi");
   }
   async function populate() {
     const data = window.PRESTASI_DATA;
@@ -67,7 +67,7 @@
         const images = await Promise.all(batch.map(file => loadImage("asset/" + file)));
         images.forEach((image, index) => { if (image) addCard(image, batch[index]); });
       }
-      if (shown < files.length) status.textContent = shown + " dokumentasi · Beberapa gambar tidak dapat dimuat. Coba muat ulang halaman.";
+      if (shown < files.length) status.textContent = shown + (isEnglish()?" images · Some images could not load. Try refreshing.":" dokumentasi · Beberapa gambar tidak dapat dimuat. Coba muat ulang halaman.");
     } else {
       // File HTML langsung / hosting tanpa build: nomor harus mulai 1 dan berurutan.
       // Tidak memakai fetch agar juga bekerja dengan file://.
@@ -83,11 +83,12 @@
     }
     grid.setAttribute("aria-busy", "false");
     empty.hidden = shown > 0;
-    if (!shown) status.textContent = "Belum ada dokumentasi yang dapat ditampilkan.";
+    if (!shown) status.textContent = t("Belum ada dokumentasi yang dapat ditampilkan.");
   }
+  document.addEventListener("portfolio-language",()=>{grid.querySelectorAll(".achievement-caption span").forEach(n=>n.textContent=t("Perbesar ↗")); grid.querySelectorAll(".achievement-open").forEach(b=>b.setAttribute("aria-label",(isEnglish()?"Preview ":"Pratinjau ")+b.querySelector("h2").textContent)); if(shown) status.textContent=shown+(isEnglish()?" certificates / photos":" dokumentasi");});
   populate().catch(() => {
     grid.setAttribute("aria-busy", "false");
     empty.hidden = shown > 0;
-    status.textContent = "Arsip belum selesai dimuat. Coba segarkan halaman.";
+    status.textContent = t("Arsip belum selesai dimuat. Coba segarkan halaman.");
   });
 })();

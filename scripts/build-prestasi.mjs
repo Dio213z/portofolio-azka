@@ -11,7 +11,7 @@ const files = entries.filter(entry => entry.isFile() && /^prestasi[1-9]\d*\.(png
 });
 await rm(output, { recursive: true, force: true });
 await mkdir(output, { recursive: true });
-for (const file of ["index.html", "prestasi.html", "style.css", "config.js", "common.js", "experience.js", "script.js", "prestasi.js", "assets", "asset"]) {
+for (const file of ["index.html", "prestasi.html", "style.css", "config.js", "common.js", "language.js", "experience.js", "script.js", "prestasi.js", "assets", "asset"]) {
   await cp(path.join(root, file), path.join(output, file), { recursive: true });
 }
 await writeFile(path.join(output, "prestasi-data.js"), "window.PRESTASI_DATA = " + JSON.stringify({generated: true, files}) + ";\n");
